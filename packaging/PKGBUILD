@@ -1,0 +1,38 @@
+# Packages the already-built working tree. Use ./install.sh, which builds first.
+pkgname=opendeck-fork
+pkgver=2.14.3.r18.g285ff45
+pkgrel=1
+pkgdesc="OpenDeck built from a local fork"
+arch=(x86_64)
+url="https://github.com/Isidorsson/OpenDeck"
+license=(GPL-3.0-or-later)
+depends=(gtk3 fontconfig libgcc openssl libxcb glib2 glibc libxkbcommon libsoup3 hicolor-icon-theme
+	gdk-pixbuf2 cairo dbus systemd-libs libappindicator webkit2gtk-4.1)
+optdepends=('wine: Windows plugins' 'wine-mono: Windows plugins' 'nodejs: Node.js plugins')
+provides=(opendeck)
+conflicts=(opendeck)
+options=(!debug)
+
+pkgver() {
+	git -C "$startdir" describe --tags --long | sed 's/^v//; s/-\([0-9]*\)-g/.r\1.g/; s/-/_/g'
+}
+
+package() {
+	local tauri="$startdir/../src-tauri"
+	install -Dm755 "$tauri/target/release/opendeck" "$pkgdir/usr/bin/opendeck"
+	install -d "$pkgdir/usr/lib/opendeck"
+	cp -r --no-preserve=ownership "$tauri/target/plugins" "$pkgdir/usr/lib/opendeck/plugins"
+	install -Dm644 "$tauri/bundle/40-streamdeck.rules" "$pkgdir/etc/udev/rules.d/40-streamdeck.rules"
+	install -Dm644 "$tauri/bundle/opendeck.metainfo.xml" "$pkgdir/usr/share/metainfo/opendeck.metainfo.xml"
+	install -Dm644 "$tauri/icons/icon.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/opendeck.png"
+	install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/opendeck.desktop" <<-DESKTOP
+		[Desktop Entry]
+		Type=Application
+		Name=OpenDeck
+		Comment=Use stream controllers
+		Exec=opendeck
+		Icon=opendeck
+		Terminal=false
+		Categories=Office;
+	DESKTOP
+}
