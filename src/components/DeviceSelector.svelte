@@ -41,6 +41,26 @@
 		}
 	});
 
+	// The layout was changed from outside this window. Plugins may respond to the change by updating their instances
+	// while the profile is being fetched, in which case the response could be outdated.
+	listen("profile_changed", async ({ payload: device }: { payload: string }) => {
+		let outdated = false;
+		const unlisten = await listen("update_state", ({ payload }: { payload: { context: string } }) => {
+			if (payload.context.startsWith(device + ".")) outdated = true;
+		});
+		try {
+			for (let attempt = 0; attempt < 5; attempt++) {
+				outdated = false;
+				const profile: Profile = await invoke("get_selected_profile", { device });
+				if (device == value) $profileManager?.showProfile(profile);
+				else selectedProfiles[device] = profile;
+				if (!outdated) break;
+			}
+		} finally {
+			unlisten();
+		}
+	});
+
 	let gotEvent = false;
 	listen("devices", ({ payload }: { payload: { [id: string]: DeviceInfo } }) => {
 		gotEvent = true;

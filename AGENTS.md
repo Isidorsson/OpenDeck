@@ -36,6 +36,7 @@ src-tauri/src/              # Rust backend
 ├── main.rs                 # Entry point, Tauri setup, tray icon
 ├── elgato.rs               # Direct hardware communication (elgato-streamdeck crate)
 ├── plugins/                # Plugin lifecycle, WebSocket/HTTP servers
+├── control/                # `opendeck mcp` / `opendeck ctl`: layout editing over a Unix socket
 ├── events/                 # Event routing (inbound/outbound/frontend)
 ├── store/                  # JSON file-based persistence (profiles, settings)
 └── application_watcher.rs  # Auto-switch profiles based on active window

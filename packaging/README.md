@@ -23,6 +23,7 @@ To build and package without installing: `packaging/install.sh --no-install`. Th
 | Backend (Rust) | `src-tauri/src/` |
 | Talking to the decks | `src-tauri/src/elgato.rs` |
 | Built-in actions (Run Command, Open URL...) | `plugins/com.amansprojects.starterpack.sdPlugin/` |
+| Editing from AI and scripts ([guide](CONTROL.md)) | `src-tauri/src/control/` |
 | Settings and profiles | `~/.config/opendeck/` |
 | Logs | `~/.local/share/opendeck/logs/` |
 

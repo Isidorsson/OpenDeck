@@ -48,14 +48,26 @@
 		const selected: Profile = await invoke("get_selected_profile", { device: device.id });
 		if (seq != switchSeq) return;
 		profile = selected;
+		addToFolders(id);
 
+		$inspectedInstance = null;
+	}
+
+	function addToFolders(id: string) {
 		let folder = id.includes("/") ? id.split("/")[0] : "";
 		if (folders[folder]) {
 			if (!folders[folder].includes(id)) folders[folder].push(id);
 		} else folders[folder] = [id];
 		folders = folders;
+	}
 
-		$inspectedInstance = null;
+	// Show a profile that has already been selected in the backend.
+	export function showProfile(selected: Profile) {
+		if (selected.id != value) $inspectedInstance = null;
+		addToFolders(selected.id);
+		profile = selected;
+		value = selected.id;
+		oldValue = value;
 	}
 
 	listen("rerender_images", async () => {

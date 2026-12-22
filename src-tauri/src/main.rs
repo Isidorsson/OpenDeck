@@ -2,6 +2,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod application_watcher;
+#[cfg(unix)]
+mod control;
 mod device_sleep;
 mod elgato;
 mod encoder_layouts;
@@ -61,6 +63,11 @@ fn hide_window(app: &AppHandle) -> Result<(), tauri::Error> {
 
 #[tokio::main]
 async fn main() {
+	#[cfg(unix)]
+	if let Some(code) = control::client::run().await {
+		std::process::exit(code);
+	}
+
 	log_panics::init();
 	let _ = fix_path_env::fix();
 
@@ -220,6 +227,8 @@ If you have already donated, thank you so much for your support!"#,
 			});
 
 			plugins::initialise_plugins();
+			#[cfg(unix)]
+			tokio::spawn(control::server::init_control_server());
 			application_watcher::init_application_watcher();
 			device_sleep::init_device_sleep();
 			power_events::init_power_events();
