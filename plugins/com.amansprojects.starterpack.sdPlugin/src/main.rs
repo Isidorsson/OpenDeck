@@ -1,3 +1,4 @@
+mod app_volume;
 mod device_brightness;
 mod input_simulation;
 mod open_url;
@@ -67,6 +68,7 @@ async fn main() -> OpenActionResult<()> {
 	}
 
 	global_events::set_global_event_handler(&GlobalEventHandler);
+	register_action(app_volume::AppVolumeAction).await;
 	register_action(device_brightness::DeviceBrightnessAction).await;
 	register_action(input_simulation::InputSimulationAction).await;
 	register_action(open_url::OpenUrlAction).await;

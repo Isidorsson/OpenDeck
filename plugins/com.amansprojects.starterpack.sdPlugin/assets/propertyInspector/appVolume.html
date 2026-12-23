@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<script>
+			let update = () => {};
+
+			function connectElgatoStreamDeckSocket(inPort, inPropertyInspectorUUID, inRegisterEvent, inInfo, inActionInfo) {
+				const websocket = new WebSocket("ws://127.0.0.1:" + inPort);
+				inActionInfo = JSON.parse(inActionInfo);
+				websocket.onopen = () => {
+					websocket.send(
+						JSON.stringify({
+							event: inRegisterEvent,
+							uuid: inPropertyInspectorUUID,
+						}),
+					);
+				};
+
+				const settings = inActionInfo.payload.settings;
+				const target = document.getElementById("target");
+				target.value = settings.target ?? "app";
+				const app = document.getElementById("app");
+				app.value = settings.app ?? "";
+				const press = document.getElementById("press");
+				press.value = settings.press ?? "mute";
+				const step = document.getElementById("step");
+				step.value = (settings.step ?? 5).toString();
+
+				const encoder = inActionInfo.payload.controller == "Encoder";
+				document.getElementById("press-item").style.display = encoder ? "none" : "";
+				document.getElementById("encoder").style.display = encoder ? "" : "none";
+
+				const show = () => {
+					document.getElementById("app-item").style.display = target.value == "app" ? "" : "none";
+					document.getElementById("step-display").innerText = step.value;
+				};
+				show();
+
+				update = () => {
+					show();
+					websocket.send(
+						JSON.stringify({
+							event: "setSettings",
+							context: inActionInfo.context,
+							payload: {
+								target: target.value,
+								app: app.value,
+								press: press.value,
+								step: parseInt(step.value),
+							},
+						}),
+					);
+				};
+
+				websocket.onmessage = (event) => {
+					const data = JSON.parse(event.data);
+					if (data.event == "sendToPropertyInspector" && data.payload.event == "updateApps") {
+						const datalist = document.getElementById("apps");
+						datalist.innerHTML = "";
+						for (const name of data.payload.apps) {
+							const option = document.createElement("option");
+							option.value = name;
+							datalist.appendChild(option);
+						}
+					}
+				};
+			}
+		</script>
+		<link rel="stylesheet" href="sdpi.css" />
+	</head>
+	<body>
+		<div class="sdpi-item">
+			<div class="sdpi-item-label">Control</div>
+			<select id="target" onchange="update()" class="sdpi-item-value select">
+				<option value="app">An app</option>
+				<option value="game">Current game</option>
+			</select>
+		</div>
+		<div class="sdpi-item" id="app-item">
+			<div class="sdpi-item-label">App</div>
+			<input id="app" list="apps" type="text" placeholder="Brave" oninput="update()" class="sdpi-item-value" />
+			<datalist id="apps"></datalist>
+		</div>
+		<div class="sdpi-item" id="press-item">
+			<div class="sdpi-item-label">Press</div>
+			<select id="press" onchange="update()" class="sdpi-item-value select">
+				<option value="mute">Mute</option>
+				<option value="up">Volume up</option>
+				<option value="down">Volume down</option>
+			</select>
+		</div>
+		<div class="sdpi-item">
+			<div class="sdpi-item-label">Step (<span id="step-display"></span>%)</div>
+			<input id="step" oninput="update()" class="sdpi-item-value" type="range" min="1" max="20" />
+		</div>
+		<div class="sdpi-item" id="encoder">
+			<div class="sdpi-item-label empty"></div>
+			<div class="sdpi-item-value">Tap the screen to switch to the next app that is playing. Hold to go back.</div>
+		</div>
+	</body>
+</html>

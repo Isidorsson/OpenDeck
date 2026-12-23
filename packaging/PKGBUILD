@@ -1,6 +1,6 @@
 # Packages the already-built working tree. Use ./install.sh, which builds first.
 pkgname=opendeck-fork
-pkgver=2.14.3.r18.g285ff45
+pkgver=2.14.3.r20.g79bbd2a
 pkgrel=1
 pkgdesc="OpenDeck built from a local fork"
 arch=(x86_64)
@@ -8,7 +8,8 @@ url="https://github.com/Isidorsson/OpenDeck"
 license=(GPL-3.0-or-later)
 depends=(gtk3 fontconfig libgcc openssl libxcb glib2 glibc libxkbcommon libsoup3 hicolor-icon-theme
 	gdk-pixbuf2 cairo dbus systemd-libs libappindicator webkit2gtk-4.1)
-optdepends=('wine: Windows plugins' 'wine-mono: Windows plugins' 'nodejs: Node.js plugins')
+optdepends=('wine: Windows plugins' 'wine-mono: Windows plugins' 'nodejs: Node.js plugins'
+	'libpulse: App Volume action')
 provides=(opendeck)
 conflicts=(opendeck)
 options=(!debug)

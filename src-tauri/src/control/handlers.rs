@@ -262,6 +262,12 @@ fn settings_help(uuid: &str) -> Option<Value> {
 			"action": "what a press does: set, increase or decrease (string); turning a dial always adjusts the brightness",
 			"value": "percentage to set or change the brightness by (integer)"
 		}),
+		"com.amansprojects.starterpack.appvolume" => json!({
+			"target": "app, or game for whichever game is playing (string)",
+			"app": "name of the app as the audio server knows it, e.g. Brave; web apps have the name of their browser (string)",
+			"press": "what pressing a key does: mute, up or down (string); turning a dial changes the volume, pressing it mutes, and tapping its screen switches to the next app that is playing",
+			"step": "percentage to change the volume by, by default 5 (integer)"
+		}),
 		_ => return None,
 	})
 }

@@ -43,6 +43,17 @@ Keys are named like in the window: `A1` is the top left, `B3` is the third key o
 
 They are ordinary Run Command actions that use `wpctl` (PipeWire) and `busctl` (systemd), so they can be edited in the window afterwards. They are defined in `src-tauri/src/control/presets.rs`.
 
+## Volume of a single app or game
+
+The App Volume action (`com.amansprojects.starterpack.appvolume`) controls one app, or whichever game is playing:
+
+```
+opendeck ctl add-button com.amansprojects.starterpack.appvolume --device plus --slot dial2 --settings '{"target": "app", "app": "Brave"}'
+opendeck ctl add-button com.amansprojects.starterpack.appvolume --device plus --slot dial3 --settings '{"target": "game"}'
+```
+
+Turn the dial to change the volume and press it to mute. Tap the screen above it to switch to the next app that is playing, and hold to go back. It uses `pactl`. The code is in `src/app_volume.rs` of the starter pack plugin.
+
 ## Icons
 
 `icon` takes the path of an image, SVG markup, or the name of a built-in [Lucide](https://lucide.dev) icon such as `volume-2`, `terminal` or `globe`. The built-in ones are in `static/icons/`.
